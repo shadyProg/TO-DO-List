@@ -1,6 +1,10 @@
 import json
 import time
 from typing import Final
+
+
+VAR_name = "model/DataBase.json"
+
 class Task:
     id = 0
     def __init__(self,Title=None, description=None, status=None):
@@ -13,7 +17,7 @@ class Task:
         self.Last_update = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
     
     @classmethod
-    def from_json(cls, filename):
+    def from_json(cls, filename=VAR_name):
         with open(filename, "r") as file:
             data = json.load(file)
 
@@ -31,7 +35,7 @@ class Task:
     
     @staticmethod
     def from_json_to_dict(data):
-        with open("DataBase.json", "r") as file:
+        with open(VAR_name, "r") as file:
             data = json.load(file)
         return  data 
     """
@@ -50,7 +54,7 @@ class Task:
     def from_dict(cls, data):
 
         task = cls(
-             data["Title"],
+            data["Title"],
             data["description"],
             data["status"]
         )
@@ -69,10 +73,10 @@ class Task:
                 "Time_of_created": self.Time_of_created,
                 "Last_update": self.Last_update
             }
-       
+    
 
 class TaskManager:# handel task in the file
-    def __init__(self, filename):
+    def __init__(self, filename=VAR_name):
         self.filename = filename
         self.tasks = self.load_tasks()
         
@@ -102,25 +106,35 @@ class TaskManager:# handel task in the file
                             return []
 
     def save_tasks(self):
-        with open(self.filename, 'w') as file:
-            json.dump([task.to_dict() for task in self.tasks], file, indent=4)
-
+        try:
+            
+            with open(self.filename, 'w') as file:
+                json.dump([task.to_dict() for task in self.tasks], file, indent=4)
+        except FileNotFoundError:
+            print (FileNotFoundError)
+        except :
+                    print ("Error in save file")
     def add_task(self, task):
         self.tasks.append(task)
         self.save_tasks()
+        return True
+    
 
     def view_tasks(self):
         return self.tasks
 
-    def edit_task(self, index, newStatus):
-        if 0 <= index < len(self.tasks):
-            self.tasks[index].status = newStatus
+    def edit_task(self, index, newStatus=None):
+        if 0 <= index <= len(self.tasks):
+            self.tasks[index-1].status = newStatus
+            
+            self.Last_update = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
             self.save_tasks()
             return True
         return False
 
     def delete_task(self, index):
-        if 0 <= index < len(self.tasks):
+        if 0 <= index <= len(self.tasks):
+            index=index-1
             del self.tasks[index]
             self.save_tasks()
             return True

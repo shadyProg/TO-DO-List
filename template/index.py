@@ -11,6 +11,15 @@ def help():
     return f"""
             Syntax:
             python3 main.py <option> <task>
+            
+            Menu_Of_Commend:
+            
+            --add-task or -a      > add new task 
+            --view-tasks or -V    > view all tasks
+            --view-Symmary or -v  > view id and title of tasks
+            --edit-Tasks or -E    > Edit on status
+            --delete-Task         > Delete  task  'By index #  not ID'
+            --help or -h          > view help  is  commend and syntax
             """
 
 
